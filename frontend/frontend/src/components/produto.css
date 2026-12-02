@@ -1,0 +1,263 @@
+/* =========================================================
+   1. PAINEL DE CORES E VARIÁVEIS
+   ========================================================= */
+:root {
+  --cor-primaria: #d97706;
+  --cor-primaria-hover: #b45309;
+  --cor-sucesso: #10b981;
+  --cor-sucesso-bg: rgba(16, 185, 129, 0.1);
+  --cor-alerta: #d97706;
+  --cor-alerta-bg: rgba(217, 119, 6, 0.1);
+  --cor-erro: #ef4444;
+  --cor-erro-bg: rgba(239, 68, 68, 0.1);
+
+  --fundo-pagina: #f4f4f5;
+  --fundo-cartao: #ffffff;
+  --texto-titulo: #18181b;
+  --texto-corpo: #52525b;
+  --texto-mutado: #71717a;
+  --borda-cor: #d4d4d8;
+
+  --raio-borda: 12px;
+  --sombra-card: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+  --sombra-hover: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.04);
+}
+
+/* =========================================================
+   2. APLICAÇÃO DOS ESTILOS
+   ========================================================= */
+body {
+  background-color: var(--fundo-pagina);
+  background-image: 
+    radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.08) 0px, transparent 50%),
+    radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.05) 0px, transparent 50%);
+  background-attachment: fixed;
+  color: var(--texto-corpo);
+  margin: 0;
+  min-height: 100vh;
+}
+
+.app-container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 40px 20px;
+}
+
+/* Cabeçalho & Botão de Tema */
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 28px;
+}
+
+.btn-tema {
+  background-color: var(--fundo-cartao);
+  color: var(--texto-titulo);
+  border: 1px solid var(--borda-cor);
+  padding: 8px 18px;
+  border-radius: 9999px;
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 600;
+  box-shadow: var(--sombra-card);
+  transition: all 0.2s ease;
+}
+
+.btn-tema:hover {
+  border-color: var(--cor-primaria);
+  transform: translateY(-1px);
+}
+
+/* Título Principal */
+.app-titulo {
+  font-size: 2.25rem;
+  font-weight: 800;
+  color: var(--texto-titulo);
+  text-align: center;
+  margin-bottom: 36px;
+  letter-spacing: -0.025em;
+}
+
+.app-titulo::after {
+  content: '';
+  display: block;
+  width: 50px;
+  height: 4px;
+  background-color: var(--cor-primaria);
+  margin: 12px auto 0;
+  border-radius: 9999px;
+}
+
+/* Títulos das Seções */
+.secao-titulo, 
+.produto-titulo {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--texto-titulo);
+  margin-top: 0;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--borda-cor);
+  padding-bottom: 12px;
+}
+
+/* Layout Grid */
+.app-layout {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 32px;
+  align-items: start;
+}
+
+/* Cartão Principal (Formulário e Lista) */
+.produto-container {
+  background-color: var(--fundo-cartao);
+  padding: 28px;
+  border-radius: var(--raio-borda);
+  border: 1px solid var(--borda-cor);
+  box-shadow: var(--sombra-card);
+}
+
+/* Formulário */
+.produto-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-group label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--texto-titulo);
+}
+
+.form-input {
+  padding: 11px 14px;
+  border: 1px solid var(--borda-cor);
+  border-radius: 8px;
+  font-size: 0.95rem;
+  outline: none;
+  background-color: var(--fundo-cartao);
+  color: var(--texto-corpo);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-input:focus {
+  border-color: var(--cor-primaria);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.btn-cadastrar {
+  background-color: var(--cor-primaria);
+  color: #ffffff;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-top: 8px;
+  box-shadow: 0 2px 4px rgba(37, 99, 235, 0.2);
+}
+
+.btn-cadastrar:hover:not(:disabled) {
+  background-color: var(--cor-primaria-hover);
+  transform: translateY(-1px);
+}
+
+.btn-cadastrar:disabled {
+  background-color: var(--texto-mutado);
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* Lista de Produtos */
+.produto-lista {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.produto-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 18px;
+  background-color: var(--fundo-cartao);
+  border: 1px solid var(--borda-cor);
+  border-radius: 10px;
+  transition: all 0.2s ease;
+}
+
+.produto-item:hover {
+  transform: translateY(-2px);
+  border-color: var(--cor-primaria);
+  box-shadow: var(--sombra-hover);
+}
+
+.produto-nome {
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--texto-titulo);
+}
+
+/* Agrupamento de Informações (Estoque + Preço) */
+.produto-info {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+/* Tag/Badge de Estoque */
+.produto-estoque {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--cor-sucesso);
+  background-color: var(--cor-sucesso-bg);
+  padding: 4px 10px;
+  border-radius: 9999px;
+  letter-spacing: 0.02em;
+}
+
+/* Variação para Estoque Baixo (opcional) */
+.produto-estoque.baixo {
+  color: var(--cor-alerta);
+  background-color: var(--cor-alerta-bg);
+}
+
+/* Variação para Sem Estoque (opcional) */
+.produto-estoque.zerado {
+  color: var(--cor-erro);
+  background-color: var(--cor-erro-bg);
+}
+
+.produto-preco {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--cor-sucesso);
+}
+
+.produto-vazio {
+  text-align: center;
+  color: var(--texto-mutado);
+  padding: 24px 0;
+  font-size: 0.95rem;
+}
+
+/* Responsividade */
+@media (max-width: 768px) {
+  .app-layout {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}

@@ -1,0 +1,157 @@
+/* =========================================================
+   ESTILOS - GESTÃO DE CLIENTES (PADRÃO PRODUTOS)
+   ========================================================= */
+
+/* Garantir box-sizing correto em todos os elementos */
+.cliente-card-box *, 
+.cliente-card-box *::before, 
+.cliente-card-box *::after {
+  box-sizing: border-box;
+}
+
+/* Cartão do Formulário e Cartão da Lista */
+.cliente-card-box {
+  background-color: var(--fundo-cartao);
+  border: 1px solid var(--borda-cor);
+  border-radius: var(--raio-borda);
+  padding: 24px;
+  box-shadow: var(--sombra-card);
+  margin-bottom: 24px; /* Espaçamento entre os dois cartões */
+  width: 100%;
+}
+
+/* Título da Seção com Linha Divisória */
+.secao-titulo-cliente {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--texto-titulo);
+  margin: 0 0 16px 0;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--borda-cor);
+}
+
+/* Estrutura do Formulário */
+.cliente-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.form-group label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--texto-corpo);
+}
+
+.form-input {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--borda-cor);
+  border-radius: 8px;
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  background-color: var(--fundo-cartao);
+}
+
+.form-input:focus {
+  border-color: var(--cor-primaria);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+/* BOTÃO 100% LARGURA (Ocupa toda a base do cartão) */
+.btn-cadastrar-cliente {
+  width: 100% !important;
+  display: block;
+  background-color: var(--cor-primaria);
+  color: #ffffff;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.1s;
+  margin-top: 8px;
+  text-align: center;
+}
+
+.btn-cadastrar-cliente:hover:not(:disabled) {
+  background-color: var(--cor-primaria-hover);
+}
+
+.btn-cadastrar-cliente:disabled {
+  background-color: #a1a1aa;
+  cursor: not-allowed;
+}
+
+/* Lista de Clientes Cadastrados */
+.cliente-lista {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cliente-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 18px;
+  background-color: var(--fundo-cartao);
+  border: 1px solid var(--borda-cor);
+  border-radius: 8px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.cliente-item:hover {
+  transform: translateY(-2px);
+  border-color: var(--cor-primaria);
+  box-shadow: var(--sombra-hover);
+}
+
+.cliente-nome {
+  font-weight: 600;
+  color: var(--texto-titulo);
+  font-size: 0.95rem;
+}
+
+.cliente-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.875rem;
+}
+
+.cliente-email {
+  color: var(--texto-corpo);
+}
+
+.cliente-divisor {
+  color: var(--borda-cor);
+}
+
+.cliente-cpf {
+  font-weight: 600;
+  color: var(--cor-primaria);
+  background-color: var(--cor-alerta-bg);
+  padding: 4px 10px;
+  border-radius: 9999px;
+  font-size: 0.8rem;
+}
+
+.cliente-vazio {
+  text-align: center;
+  color: var(--texto-mutado);
+  padding: 20px 0;
+}
