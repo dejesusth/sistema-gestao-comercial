@@ -1,9 +1,9 @@
-
 using MinhaApi.Models;
 using MinhaApi.Services;
 using MinhaApi.Hubs;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
+using MinhaApi.DTOs;
 
 namespace MinhaApi.Controllers
 {
@@ -44,7 +44,7 @@ namespace MinhaApi.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Create([FromBody] Venda venda)
+        public async Task<IActionResult> Create([FromBody] VendaCreateDto dto)
         {
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
@@ -52,7 +52,7 @@ namespace MinhaApi.Controllers
             try
             {
                 // 1. Registra a venda normalmente
-                var criado = _service.Add(venda);
+                var criado = _service.Add(dto);
 
                 // 2. Notifica os dashboards conectados
                 try

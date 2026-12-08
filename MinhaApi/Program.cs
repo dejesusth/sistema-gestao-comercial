@@ -67,9 +67,6 @@ builder.Services.AddScoped<IClienteService, ClienteService>();
 builder.Services.AddScoped<IVendaRepository, VendaRepository>();
 builder.Services.AddScoped<IVendaService, VendaService>();
 
-builder.Services.AddScoped<IFornecedoresRepository, FornecedoresRepository>();
-builder.Services.AddScoped<IFornecedoresService, FornecedoresService>();
-
 builder.Services.AddScoped<IDepartamentoRepository, DepartamentoRepository>();
 builder.Services.AddScoped<IDepartamentoService, DepartamentoService>();
 

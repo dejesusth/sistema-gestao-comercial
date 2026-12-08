@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { dashboardService } from '../services/DashboardService'
 import { criarConexaoVendas } from '../services/SignalRService'
@@ -28,7 +27,6 @@ function DashboardPage() {
   const [loading, setLoading] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
 
-  // Carrega os dados do dashboard
   const carregarDados = useCallback(async () => {
     try {
       setLoading(true)
@@ -54,24 +52,20 @@ function DashboardPage() {
     }
   }, [dias])
 
-  // Carrega os dados quando o período muda
   useEffect(() => {
     carregarDados()
   }, [carregarDados])
 
-  // Mantém a versão mais recente da função disponível
   const carregarDadosRef = useRef(carregarDados)
 
   useEffect(() => {
     carregarDadosRef.current = carregarDados
   }, [carregarDados])
 
-  // Conexão com SignalR
   useEffect(() => {
     const conexao = criarConexaoVendas()
 
     const atualizarDashboard = () => {
-      console.log('Nova venda recebida! Atualizando dashboard...')
       carregarDadosRef.current()
     }
 
@@ -80,7 +74,6 @@ function DashboardPage() {
     const iniciarConexao = async () => {
       try {
         await conexao.start()
-        console.log('Conectado ao SignalR!')
       } catch (error) {
         console.error('Erro ao conectar ao SignalR:', error)
       }
@@ -102,26 +95,88 @@ function DashboardPage() {
   })
 
   return (
-    <div style={{ opacity: loading ? 0.6 : 1 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-        <h1>📊 Dashboard</h1>
+    <div style={{ opacity: loading ? 0.65 : 1, transition: 'opacity 0.2s ease' }}>
+      {/* Cabeçalho alinhado com seletor compacto à direita */}
+      <header
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          gap: 16,
+          marginBottom: 24,
+          flexWrap: 'wrap'
+        }}
+      >
+        <div>
+          <h1
+            style={{
+              margin: 0,
+              fontSize: '1.75rem',
+              fontWeight: 700,
+              color: 'var(--text-primary)',
+              lineHeight: 1.2
+            }}
+          >
+            Dashboard
+          </h1>
+          <p
+            style={{
+              margin: '4px 0 0',
+              fontSize: '0.875rem',
+              color: 'var(--text-secondary)'
+            }}
+          >
+            Visão geral de vendas, faturamento e estoque
+          </p>
+        </div>
 
         <select
+          aria-label="Período do dashboard"
           value={dias}
           onChange={e => setDias(Number(e.target.value))}
+          style={{
+            width: 'auto',
+            minWidth: 185,
+            padding: '10px 14px',
+            borderRadius: 8,
+            border: '1px solid var(--border-color)',
+            backgroundColor: 'var(--bg-surface)',
+            color: 'var(--text-primary)',
+            fontSize: '0.9rem',
+            fontWeight: 500,
+            cursor: 'pointer'
+          }}
         >
           <option value={7}>Últimos 7 dias</option>
           <option value={15}>Últimos 15 dias</option>
           <option value={30}>Últimos 30 dias</option>
         </select>
-      </div>
+      </header>
 
-      {erro && <p style={{ color: 'red' }}>{erro}</p>}
+      {erro && (
+        <div
+          style={{
+            padding: '12px 16px',
+            marginBottom: 16,
+            borderRadius: 8,
+            backgroundColor: 'rgba(239, 68, 68, 0.12)',
+            border: '1px solid rgba(239, 68, 68, 0.3)',
+            color: '#ef4444',
+            fontSize: '0.9rem'
+          }}
+        >
+          {erro}
+        </div>
+      )}
 
-      {!resumo && loading && <p>Carregando dashboard...</p>}
+      {!resumo && loading && (
+        <p style={{ color: 'var(--text-secondary)', marginBottom: 16 }}>
+          Carregando dashboard...
+        </p>
+      )}
 
       {resumo && (
-        <div style={linha('repeat(4, 1fr)')}>
+        <div style={linha('repeat(auto-fit, minmax(220px, 1fr))')}>
           <CardResumo
             icone="💰"
             titulo="Faturamento"
@@ -149,12 +204,12 @@ function DashboardPage() {
         </div>
       )}
 
-      <div style={linha('2fr 1fr')}>
+      <div style={linha('repeat(auto-fit, minmax(360px, 1fr))')}>
         <GraficoVendas dados={vendasDia} />
         <TopProdutos dados={top} />
       </div>
 
-      <div style={linha('2fr 1fr')}>
+      <div style={linha('repeat(auto-fit, minmax(360px, 1fr))')}>
         <UltimasVendas dados={ultimas} />
         <EstoqueBaixo dados={estoque} />
       </div>
