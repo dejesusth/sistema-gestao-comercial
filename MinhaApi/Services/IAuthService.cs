@@ -1,4 +1,5 @@
 public interface IAuthService
 {
-    LoginResponse Login(LoginRequest request);
+    Task<Etapa2FAResponse> LoginAsync(LoginRequest request);
+    Task<LoginResponse> Verificar2FAAsync(Verificar2FARequest request);
 }
