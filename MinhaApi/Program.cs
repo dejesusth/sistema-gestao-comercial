@@ -75,6 +75,8 @@ builder.Services.AddScoped<IDashboardService, DashboardService>();
 
 builder.Services.AddScoped<IFotoService, FotoService>();
 
+builder.Services.AddScoped<IAService>();
+
 // Construção da aplicação
 var app = builder.Build();
 

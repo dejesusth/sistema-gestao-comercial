@@ -15,6 +15,7 @@ public class Produto
 
     public bool Ativo { get; set; }
         = true;
+    public string? Descricao { get; set; }
 
     [JsonIgnore]
     public string? Foto    { get; set; }

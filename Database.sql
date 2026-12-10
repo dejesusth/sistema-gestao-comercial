@@ -72,3 +72,6 @@ CREATE INDEX idx_vendas_data ON vendas (data_venda);
 
 ALTER TABLE produtos
 	ADD COLUMN foto VARCHAR(255) NULL;
+    
+ALTER TABLE produtos
+	ADD COLUMN descricao TEXT NULL;
