@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { dashboardService } from '../services/DashboardService'
 import { criarConexaoVendas } from '../services/SignalRService'
+import { mostrarToast } from '../services/toastService.ts'
 
 import type {
   DashboardResumo,
@@ -65,10 +66,10 @@ function DashboardPage() {
   useEffect(() => {
     const conexao = criarConexaoVendas()
 
-    const atualizarDashboard = () => {
-      carregarDadosRef.current()
-    }
-
+  const atualizarDashboard = (dados?: { id?: number; mensagem?: string }) => {
+    carregarDadosRef.current()
+    mostrarToast(dados?.mensagem ?? 'Uma nova venda foi registrada!', 'sucesso')
+}
     conexao.on('NovaVenda', atualizarDashboard)
 
     const iniciarConexao = async () => {
