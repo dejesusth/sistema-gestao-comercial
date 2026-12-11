@@ -10,16 +10,30 @@ public class AuthController : ControllerBase
         => _authService = authService;
 
     [HttpPost("login")]
-    public IActionResult Login([FromBody] LoginRequest request)
+    public async Task<IActionResult> Login([FromBody] LoginRequest request)
     {
         try
         {
-            var response = _authService.Login(request);
-            return Ok(response);             // 200
+            var response = await _authService.LoginAsync(request);
+            return Ok(response);
         }
         catch (UnauthorizedAccessException ex)
         {
-            return Unauthorized(new { message = ex.Message }); // 401
+            return Unauthorized(new { message = ex.Message });
+        }
+    }
+
+    [HttpPost("verificar-2fa")]
+    public async Task<IActionResult> Verificar2FA([FromBody] Verificar2FARequest request)
+    {
+        try
+        {
+            var response = await _authService.Verificar2FAAsync(request);
+            return Ok(response);
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            return Unauthorized(new { message = ex.Message });
         }
     }
 }

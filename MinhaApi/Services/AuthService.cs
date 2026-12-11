@@ -1,20 +1,28 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
 using Microsoft.IdentityModel.Tokens;
+using MinhaApi.Services;
 
 public class AuthService : IAuthService
 {
     private readonly IUsuarioRepository _repo;
     private readonly IConfiguration _config;
+    private readonly IEmailService _emailService;
 
-    public AuthService(IUsuarioRepository repo, IConfiguration config)
+    public AuthService(
+        IUsuarioRepository repo,
+        IConfiguration config,
+        IEmailService emailService)
     {
         _repo = repo;
         _config = config;
+        _emailService = emailService;
     }
 
-    public LoginResponse Login(LoginRequest req)
+    // ETAPA 1: Valida credenciais, salva código 2FA e envia por e-mail
+    public async Task<Etapa2FAResponse> LoginAsync(LoginRequest req)
     {
         // 1. Busca o usuário ativo pelo e-mail
         var usuario = _repo.BuscarPorEmail(req.Email)
@@ -25,15 +33,74 @@ public class AuthService : IAuthService
         if (!senhaOk)
             throw new UnauthorizedAccessException("Credenciais inválidas.");
 
-        // 3. Gera o token e monta a resposta
-        return new LoginResponse
+        // 3. Gera código seguro de 6 dígitos
+        var codigo = RandomNumberGenerator.GetInt32(100000, 1000000).ToString();
+
+        // 4. Salva o código e validade de 5 minutos no banco
+        usuario.Codigo2FA = codigo;
+        usuario.ExpiracaoCodigo2FA = DateTime.UtcNow.AddMinutes(5);
+        usuario.Tentativas2FA = 0;
+        _repo.Atualizar2FA(usuario);
+
+        // 5. Envia o código para o e-mail do usuário
+        await _emailService.EnviarCodigo2FAAsync(usuario.Email, usuario.Nome, codigo);
+
+        return new Etapa2FAResponse
+        {
+            Requer2FA = true,
+            Email = usuario.Email,
+            Message = "Código de verificação enviado para o seu e-mail."
+        };
+    }
+
+    // ETAPA 2: Valida o código de 6 dígitos e libera o Token JWT
+    public Task<LoginResponse> Verificar2FAAsync(Verificar2FARequest req)
+    {
+        var usuario = _repo.BuscarPorEmail(req.Email)
+            ?? throw new UnauthorizedAccessException("Solicitação inválida. Faça login novamente.");
+
+        if (string.IsNullOrEmpty(usuario.Codigo2FA))
+            throw new UnauthorizedAccessException("Nenhum código pendente. Faça login novamente.");
+
+        // Bloqueia após 5 tentativas incorretas
+        if (usuario.Tentativas2FA >= 5)
+        {
+            usuario.Codigo2FA = null;
+            usuario.ExpiracaoCodigo2FA = null;
+            _repo.Atualizar2FA(usuario);
+            throw new UnauthorizedAccessException("Muitas tentativas incorretas. Faça login novamente.");
+        }
+
+        // Verifica expiração (5 minutos)
+        if (usuario.ExpiracaoCodigo2FA < DateTime.UtcNow)
+            throw new UnauthorizedAccessException("Código expirado. Faça login novamente.");
+
+        // Verifica se o código digitado confere
+        if (usuario.Codigo2FA != req.Codigo.Trim())
+        {
+            usuario.Tentativas2FA++;
+            _repo.Atualizar2FA(usuario);
+            throw new UnauthorizedAccessException("Código incorreto.");
+        }
+
+        // Limpa o código para que não possa ser reutilizado
+        usuario.Codigo2FA = null;
+        usuario.ExpiracaoCodigo2FA = null;
+        usuario.Tentativas2FA = 0;
+        _repo.Atualizar2FA(usuario);
+
+        // Gera o token e monta a resposta original
+        var response = new LoginResponse
         {
             Token = GerarToken(usuario),
             Nome  = usuario.Nome,
             Email = usuario.Email
         };
+
+        return Task.FromResult(response);
     }
-private string GerarToken(Usuario u)
+
+    private string GerarToken(Usuario u)
     {
         // 1. Chave secreta em bytes
         var key = new SymmetricSecurityKey(
@@ -66,4 +133,4 @@ private string GerarToken(Usuario u)
         // 6. Converte para a string "xxx.yyy.zzz"
         return new JwtSecurityTokenHandler().WriteToken(token);
     }
-} // fim da classe AuthService
+}

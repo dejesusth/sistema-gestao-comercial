@@ -74,6 +74,7 @@ builder.Services.AddScoped<IDashboardRepository, DashboardRepository>();
 builder.Services.AddScoped<IDashboardService, DashboardService>();
 
 builder.Services.AddScoped<IFotoService, FotoService>();
+builder.Services.AddScoped<MinhaApi.Services.IEmailService, MinhaApi.Services.EmailService>();
 
 builder.Services.AddScoped<IAService>();
 
