@@ -31,8 +31,8 @@ Você é um redator de uma loja virtual.
 Crie uma descrição comercial CURTA para o produto: {nomeProduto}.
 
 REGRAS:
-- Escreva no máximo 3 frases.
-- Utilize no máximo 40 palavras.
+- Escreva no máximo 10 frases.
+- Utilize no máximo 100 palavras.
 - Apresente os benefícios do produto.
 - Use linguagem profissional e objetiva.
 - Não converse com o usuário.
@@ -57,8 +57,8 @@ Retorne SOMENTE a descrição do produto.
                 },
                 generationConfig = new
                 {
-                    maxOutputTokens = 100,
-                    temperature = 0.4
+                    maxOutputTokens = 250,
+                    temperature = 0.5
                 }
             };
 
