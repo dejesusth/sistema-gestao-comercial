@@ -75,3 +75,11 @@ ALTER TABLE produtos
     
 ALTER TABLE produtos
 	ADD COLUMN descricao TEXT NULL;
+    
+INSERT INTO usuarios (nome, email, senha_hash)
+VALUES ('Thiago', 'thiago.j.silva@ba.estudante.senai.br', '$2a$11$TUUMJKLUa4TJicM3shZCVeDi7TA5rqwxNRjK21EYqMkRa52NgMZx');
+
+ALTER TABLE usuarios 
+ADD COLUMN codigo_2fa VARCHAR(10) NULL,
+ADD COLUMN expiracao_codigo_2fa DATETIME NULL,
+ADD COLUMN tentativas_2fa INT NOT NULL DEFAULT 0;

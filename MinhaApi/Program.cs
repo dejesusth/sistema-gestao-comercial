@@ -9,6 +9,8 @@ using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
+Console.WriteLine("HASH 123456 => " + BCrypt.Net.BCrypt.HashPassword("123456"));
+
 // Configurações básicas
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();

@@ -7,13 +7,15 @@ namespace MinhaApi.Services
 {
     public class IAService
     {
-        private readonly IConfiguration _configuration;
-        private readonly HttpClient _httpClient;
+private readonly IConfiguration _configuration;
+        private static readonly HttpClient _httpClient = new HttpClient
+        {
+            Timeout = TimeSpan.FromSeconds(30)
+        };
 
         public IAService(IConfiguration configuration)
         {
             _configuration = configuration;
-            _httpClient = new HttpClient();
         }
 
         public async Task<string> GerarDescricao(string nomeProduto)
@@ -21,7 +23,7 @@ namespace MinhaApi.Services
             string apiKey = _configuration["Gemini:ApiKey"]
                 ?? throw new Exception("Chave do Gemini não configurada.");
 
-            string modelo = "gemini-3.8-flash";
+            string modelo = "gemini-3.5-flash-lite";
 
             string url = $"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent";
 
@@ -57,7 +59,7 @@ Retorne SOMENTE a descrição do produto.
                 },
                 generationConfig = new
                 {
-                    maxOutputTokens = 250,
+                    maxOutputTokens = 500,
                     temperature = 0.5
                 }
             };
