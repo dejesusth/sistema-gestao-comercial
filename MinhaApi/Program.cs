@@ -1,4 +1,4 @@
-
+using MinhaApi;
 using MinhaApi.Models;
 using MinhaApi.Repositories;
 using MinhaApi.Services;
@@ -82,6 +82,7 @@ builder.Services.AddScoped<IAService>();
 
 // Construção da aplicação
 var app = builder.Build();
+DbInitializer.Inicializar(app.Configuration);
 
 // Swagger
 if (app.Environment.IsDevelopment())
