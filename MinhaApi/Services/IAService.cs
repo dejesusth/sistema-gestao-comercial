@@ -27,6 +27,7 @@ private readonly IConfiguration _configuration;
 
             string url = $"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent";
 
+
             string prompt = $@"
 Você é um redator de uma loja virtual.
 
