@@ -9,16 +9,16 @@ function LoginPage() {
   const [email, setEmail]       = useState('')
   const [senha, setSenha]       = useState('')
   const [codigo, setCodigo]     = useState('')
-  const [etapa2FA, setEtapa2FA] = useState(false)
+  const [etapa2FA, setEtapa2FA] = useState(false) // Controla qual tela exibir: senha ou código por e-mail
   const [loading, setLoading]   = useState(false)
   const [erro, setErro]         = useState<string | null>(null)
   const { login, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
-  // Redireciona se já estiver autenticado
+  // Envia direto para o painel caso o usuário já esteja logado
   if (isAuthenticated) return <Navigate to="/dashboard" replace />
 
-  // ETAPA 1: Valida e-mail e senha e dispara o código por e-mail
+  // ETAPA 1: Envia e-mail e senha para validação e libera a tela do código 2FA
   const handleSubmitLogin = async (e: React.FormEvent) => {
     e.preventDefault()
     setErro(null)
@@ -40,14 +40,14 @@ function LoginPage() {
     }
   }
 
-  // ETAPA 2: Valida o código de 6 dígitos e finaliza o login
+  // ETAPA 2: Confere o código de 6 dígitos, salva o acesso e entra no sistema
   const handleSubmit2FA = async (e: React.FormEvent) => {
     e.preventDefault()
     setErro(null)
     try {
       setLoading(true)
       const resp = await authService.verificar2FA({ email, codigo })
-      login(resp) // Aqui resp é LoginResponse (com token), compatível com AuthContext
+      login(resp) // Salva o token e os dados do usuário no navegador
       mostrarToast('Login realizado com sucesso!', 'sucesso')
       navigate('/produtos')
     } catch (err: any) {
@@ -60,6 +60,7 @@ function LoginPage() {
     }
   }
 
+  // Volta para a primeira etapa caso o usuário precise corrigir o e-mail
   const handleVoltar = () => {
     setEtapa2FA(false)
     setCodigo('')
@@ -69,6 +70,7 @@ function LoginPage() {
   return (
     <div className="login-wrapper">
       <div className="login-card">
+        {/* Cabeçalho muda de acordo com a etapa atual do login */}
         <div className="login-header">
           <span className="login-icon">{etapa2FA ? '📧' : '🔐'}</span>
           <h2>{etapa2FA ? 'Verificação em 2 Etapas' : 'Acessar Conta'}</h2>
@@ -81,6 +83,7 @@ function LoginPage() {
 
         {erro && <div className="error-message">{erro}</div>}
 
+        {/* Exibe o formulário de e-mail/senha na Etapa 1 ou o campo do código na Etapa 2 */}
         {!etapa2FA ? (
           <form onSubmit={handleSubmitLogin} className="login-form">
             <div className="form-group">
@@ -122,6 +125,7 @@ function LoginPage() {
                 maxLength={6}
                 placeholder="000000"
                 value={codigo}
+                // Aceita apenas números no campo do código
                 onChange={e => setCodigo(e.target.value.replace(/\D/g, ''))}
                 style={{ letterSpacing: '0.4em', textAlign: 'center', fontSize: '1.25rem' }}
                 autoFocus

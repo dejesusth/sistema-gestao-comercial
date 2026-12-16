@@ -12,6 +12,7 @@ function ProdutosPage() {
   const [erro, setErro] = useState<string | null>(null)
   const [produtoParaExcluir, setProdutoParaExcluir] = useState<Produto | null>(null)
 
+  // Busca a lista atualizada de produtos no servidor
   const carregarProdutos = async () => {
     try {
       setLoading(true)
@@ -29,11 +30,13 @@ function ProdutosPage() {
     carregarProdutos()
   }, [])
 
+  // Recarrega a lista e exibe aviso quando um novo produto é cadastrado
   const handleProdutoCriado = () => {
     carregarProdutos()
     mostrarToast('Produto cadastrado com sucesso!', 'sucesso')
   }
 
+  // Exclui o produto selecionado após confirmação no modal
   const handleConfirmarExclusao = async () => {
     if (!produtoParaExcluir) return
 
@@ -50,25 +53,25 @@ function ProdutosPage() {
 
   return (
     <div className="page-container">
-      {/* Cabeçalho da Página Padronizado */}
+      {/* Cabeçalho da página */}
       <div className="page-header">
         <h1 className="page-title">Gestão de Produtos</h1>
       </div>
 
-      {/* Formulário de Cadastro */}
+      {/* Formulário para cadastrar novos produtos */}
       <ProdutoForm onProdutoCriado={handleProdutoCriado} />
 
-      {/* Alerta de Erro */}
+      {/* Mensagem de erro caso falhe ao carregar */}
       {erro && <div className="dashboard-error">{erro}</div>}
 
-      {/* Listagem Grelhada e Alinhada */}
+      {/* Lista de produtos cadastrados */}
       <ProdutoList
         produtos={produtos}
         loading={loading}
         onExcluir={(produto) => setProdutoParaExcluir(produto)}
       />
 
-      {/* Modal de Confirmação de Exclusão */}
+      {/* Janela de confirmação antes de excluir um produto */}
       <ConfirmModal
         isOpen={produtoParaExcluir !== null}
         title="Excluir Produto"

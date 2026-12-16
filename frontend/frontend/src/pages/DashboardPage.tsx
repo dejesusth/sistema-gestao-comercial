@@ -28,6 +28,7 @@ function DashboardPage() {
   const [loading, setLoading] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
 
+  // Busca todos os dados do dashboard ao mesmo tempo conforme o período escolhido
   const carregarDados = useCallback(async () => {
     try {
       setLoading(true)
@@ -57,19 +58,22 @@ function DashboardPage() {
     carregarDados()
   }, [carregarDados])
 
+  // Guarda a função atualizada para o SignalR usar o filtro de dias mais recente
   const carregarDadosRef = useRef(carregarDados)
 
   useEffect(() => {
     carregarDadosRef.current = carregarDados
   }, [carregarDados])
 
+  // Escuta novas vendas em tempo real para atualizar a tela automaticamente e mostrar aviso
   useEffect(() => {
     const conexao = criarConexaoVendas()
 
-  const atualizarDashboard = (dados?: { id?: number; mensagem?: string }) => {
-    carregarDadosRef.current()
-    mostrarToast(dados?.mensagem ?? 'Uma nova venda foi registrada!', 'sucesso')
-}
+    const atualizarDashboard = (dados?: { id?: number; mensagem?: string }) => {
+      carregarDadosRef.current()
+      mostrarToast(dados?.mensagem ?? 'Uma nova venda foi registrada!', 'sucesso')
+    }
+
     conexao.on('NovaVenda', atualizarDashboard)
 
     const iniciarConexao = async () => {
@@ -82,6 +86,7 @@ function DashboardPage() {
 
     iniciarConexao()
 
+    // Encerra a conexão ao sair da página
     return () => {
       conexao.off('NovaVenda', atualizarDashboard)
       conexao.stop()
@@ -97,7 +102,7 @@ function DashboardPage() {
 
   return (
     <div style={{ opacity: loading ? 0.65 : 1, transition: 'opacity 0.2s ease' }}>
-      {/* Cabeçalho alinhado com seletor compacto à direita */}
+      {/* Cabeçalho com o título e o filtro de período */}
       <header
         style={{
           display: 'flex',
@@ -176,6 +181,7 @@ function DashboardPage() {
         </p>
       )}
 
+      {/* Cards com os totais principais */}
       {resumo && (
         <div style={linha('repeat(auto-fit, minmax(220px, 1fr))')}>
           <CardResumo
@@ -205,11 +211,13 @@ function DashboardPage() {
         </div>
       )}
 
+      {/* Gráfico de vendas e produtos mais vendidos */}
       <div style={linha('repeat(auto-fit, minmax(360px, 1fr))')}>
         <GraficoVendas dados={vendasDia} />
         <TopProdutos dados={top} />
       </div>
 
+      {/* Últimas vendas e produtos com estoque baixo */}
       <div style={linha('repeat(auto-fit, minmax(360px, 1fr))')}>
         <UltimasVendas dados={ultimas} />
         <EstoqueBaixo dados={estoque} />

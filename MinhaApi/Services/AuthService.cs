@@ -5,6 +5,7 @@ using System.Text;
 using Microsoft.IdentityModel.Tokens;
 using MinhaApi.Services;
 
+// Gerencia as duas etapas do login (senha + código por e-mail) e gera o token de acesso
 public class AuthService : IAuthService
 {
     private readonly IUsuarioRepository _repo;
@@ -21,28 +22,28 @@ public class AuthService : IAuthService
         _emailService = emailService;
     }
 
-    // ETAPA 1: Valida credenciais, salva código 2FA e envia por e-mail
+    // ETAPA 1: Confere e-mail e senha, cria o código temporário e envia por e-mail
     public async Task<Etapa2FAResponse> LoginAsync(LoginRequest req)
     {
-        // 1. Busca o usuário ativo pelo e-mail
+        // Busca o usuário ativo pelo e-mail informado
         var usuario = _repo.BuscarPorEmail(req.Email)
             ?? throw new UnauthorizedAccessException("Credenciais inválidas.");
 
-        // 2. Compara a senha digitada com o hash do banco
+        // Compara a senha digitada com a senha criptografada salva no banco
         bool senhaOk = BCrypt.Net.BCrypt.Verify(req.Senha, usuario.SenhaHash);
         if (!senhaOk)
             throw new UnauthorizedAccessException("Credenciais inválidas.");
 
-        // 3. Gera código seguro de 6 dígitos
+        // Sorteia um código numérico aleatório de 6 dígitos
         var codigo = RandomNumberGenerator.GetInt32(100000, 1000000).ToString();
 
-        // 4. Salva o código e validade de 5 minutos no banco
+        // Grava o código no banco com prazo de validade de 5 minutos e zera tentativas anteriores
         usuario.Codigo2FA = codigo;
         usuario.ExpiracaoCodigo2FA = DateTime.UtcNow.AddMinutes(5);
         usuario.Tentativas2FA = 0;
         _repo.Atualizar2FA(usuario);
 
-        // 5. Envia o código para o e-mail do usuário
+        // Dispara o e-mail com o código para o usuário
         await _emailService.EnviarCodigo2FAAsync(usuario.Email, usuario.Nome, codigo);
 
         return new Etapa2FAResponse
@@ -53,7 +54,7 @@ public class AuthService : IAuthService
         };
     }
 
-    // ETAPA 2: Valida o código de 6 dígitos e libera o Token JWT
+    // ETAPA 2: Confere o código digitado pelo usuário e libera o token de acesso
     public Task<LoginResponse> Verificar2FAAsync(Verificar2FARequest req)
     {
         var usuario = _repo.BuscarPorEmail(req.Email)
@@ -62,7 +63,7 @@ public class AuthService : IAuthService
         if (string.IsNullOrEmpty(usuario.Codigo2FA))
             throw new UnauthorizedAccessException("Nenhum código pendente. Faça login novamente.");
 
-        // Bloqueia após 5 tentativas incorretas
+        // Cancela o código se o usuário errar 5 vezes seguidas
         if (usuario.Tentativas2FA >= 5)
         {
             usuario.Codigo2FA = null;
@@ -71,11 +72,11 @@ public class AuthService : IAuthService
             throw new UnauthorizedAccessException("Muitas tentativas incorretas. Faça login novamente.");
         }
 
-        // Verifica expiração (5 minutos)
+        // Impede o uso do código se já passaram os 5 minutos de validade
         if (usuario.ExpiracaoCodigo2FA < DateTime.UtcNow)
             throw new UnauthorizedAccessException("Código expirado. Faça login novamente.");
 
-        // Verifica se o código digitado confere
+        // Confere se o código digitado é igual ao salvo no banco; se errar, soma uma tentativa
         if (usuario.Codigo2FA != req.Codigo.Trim())
         {
             usuario.Tentativas2FA++;
@@ -83,13 +84,13 @@ public class AuthService : IAuthService
             throw new UnauthorizedAccessException("Código incorreto.");
         }
 
-        // Limpa o código para que não possa ser reutilizado
+        // Apaga o código do banco após o uso para impedir reutilização
         usuario.Codigo2FA = null;
         usuario.ExpiracaoCodigo2FA = null;
         usuario.Tentativas2FA = 0;
         _repo.Atualizar2FA(usuario);
 
-        // Gera o token e monta a resposta original
+        // Gera o token definitivo e devolve os dados do usuário logado
         var response = new LoginResponse
         {
             Token = GerarToken(usuario),
@@ -100,17 +101,17 @@ public class AuthService : IAuthService
         return Task.FromResult(response);
     }
 
+    // Cria o token digital (JWT) que identifica o usuário nas próximas requisições
     private string GerarToken(Usuario u)
     {
-        // 1. Chave secreta em bytes
+        // Lê a chave secreta usada para assinar o token
         var key = new SymmetricSecurityKey(
             Encoding.UTF8.GetBytes(_config["Jwt:Key"]!));
 
-        // 2. Algoritmo da assinatura: HMAC-SHA256
         var creds = new SigningCredentials(
             key, SecurityAlgorithms.HmacSha256);
 
-        // 3. Claims: o que vai no Payload
+        // Guarda o ID, nome e e-mail do usuário dentro do token
         var claims = new[]
         {
             new Claim(ClaimTypes.NameIdentifier, u.Id.ToString()),
@@ -118,11 +119,11 @@ public class AuthService : IAuthService
             new Claim(ClaimTypes.Email, u.Email)
         };
 
-        // 4. Expiração lida do appsettings
+        // Define o tempo de duração do login lido das configurações
         var expira = DateTime.UtcNow.AddMinutes(
             double.Parse(_config["Jwt:ExpiresInMinutes"]!));
 
-        // 5. Monta o token
+        // Monta e devolve o token pronto em formato de texto
         var token = new JwtSecurityToken(
             issuer:   _config["Jwt:Issuer"],
             audience: _config["Jwt:Audience"],
@@ -130,7 +131,6 @@ public class AuthService : IAuthService
             expires:  expira,
             signingCredentials: creds);
 
-        // 6. Converte para a string "xxx.yyy.zzz"
         return new JwtSecurityTokenHandler().WriteToken(token);
     }
 }

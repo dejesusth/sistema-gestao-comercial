@@ -8,6 +8,7 @@ namespace MinhaApi.Services
         Task EnviarCodigo2FAAsync(string destinatario, string nome, string codigo);
     }
 
+    // Serviço responsável por enviar o código de verificação por e-mail
     public class EmailService : IEmailService
     {
         private readonly IConfiguration _config;
@@ -17,19 +18,23 @@ namespace MinhaApi.Services
             _config = config;
         }
 
+        // Monta e dispara o e-mail com o código de 6 dígitos para o usuário
         public async Task EnviarCodigo2FAAsync(string destinatario, string nome, string codigo)
         {
+            // Lê as credenciais do servidor de e-mail salvas nas configurações locais
             var host = _config["Email:Host"]!;
             var porta = int.Parse(_config["Email:Porta"]!);
             var remetente = _config["Email:Remetente"]!;
             var senha = _config["Email:Senha"]!;
 
+            // Conecta ao servidor de envio de e-mail com criptografia ativa (SSL)
             using var client = new SmtpClient(host, porta)
             {
                 Credentials = new NetworkCredential(remetente, senha),
                 EnableSsl = true
             };
 
+            // Monta o layout HTML do e-mail destacando o código e o prazo de 5 minutos
             var mensagem = new MailMessage
             {
                 From = new MailAddress(remetente, "StockFlow - Segurança"),
@@ -49,6 +54,7 @@ namespace MinhaApi.Services
 
             mensagem.To.Add(destinatario);
 
+            // Realiza o envio do e-mail
             await client.SendMailAsync(mensagem);
         }
     }
