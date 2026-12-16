@@ -25,6 +25,7 @@ namespace MinhaApi.Controllers
             _logger = logger;
         }
 
+        // Lista todas as vendas registradas
         [HttpGet]
         public IActionResult GetAll()
         {
@@ -32,6 +33,7 @@ namespace MinhaApi.Controllers
             return Ok(vendas);
         }
 
+        // Busca os detalhes de uma venda específica pelo ID
         [HttpGet("{id}")]
         public IActionResult GetById(int id)
         {
@@ -43,6 +45,7 @@ namespace MinhaApi.Controllers
             return Ok(venda);
         }
 
+        // Registra uma nova venda e avisa as telas abertas em tempo real
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] VendaCreateDto dto)
         {
@@ -51,10 +54,10 @@ namespace MinhaApi.Controllers
 
             try
             {
-                // 1. Registra a venda normalmente
+                // Salva a venda no banco e atualiza o estoque dos produtos
                 var criado = _service.Add(dto);
 
-                // 2. Notifica os dashboards conectados
+                // Envia um aviso via SignalR para todos os dashboards abertos atualizarem na hora
                 try
                 {
                     await _hubContext.Clients.All.SendAsync(
@@ -68,15 +71,13 @@ namespace MinhaApi.Controllers
                 }
                 catch (Exception ex)
                 {
-                    // A venda já foi salva.
-                    // Uma falha na notificação não deve invalidar a venda.
+                    // Se o aviso falhar, a venda continua salva normalmente
                     _logger.LogWarning(
                         ex,
                         "Não foi possível enviar a notificação SignalR."
                     );
                 }
 
-                // 3. Retorna a venda criada
                 return CreatedAtAction(
                     nameof(GetById),
                     new { id = criado.Id },

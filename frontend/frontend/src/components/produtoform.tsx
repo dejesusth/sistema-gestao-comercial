@@ -1,5 +1,4 @@
-
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useParams } from 'react-router-dom'
 import { produtoService } from '../services/produtoservice'
 import FotoUpload from '../components/Produtos/FotoUpload'
@@ -10,6 +9,7 @@ interface Props {
 }
 
 function ProdutoForm({ onProdutoCriado }: Props) {
+  // Verifica se há um ID na URL para saber se a tela está editando ou criando um produto
   const { id } = useParams()
   const modoEdicao = !!id
 
@@ -23,12 +23,18 @@ function ProdutoForm({ onProdutoCriado }: Props) {
 
   const [fotoBase64Atual, setFotoBase64Atual] = useState<string | null>(null)
 
+  // Estados da foto escolhida durante o cadastro
+  const [arquivoFoto, setArquivoFoto] = useState<File | null>(null)
+  const [previewFoto, setPreviewFoto] = useState<string | null>(null)
+  const inputFotoRef = useRef<HTMLInputElement | null>(null)
+
   useEffect(() => {
     if (modoEdicao) {
       carregarProduto()
     }
   }, [id])
 
+  // Preenche o formulário com os dados atuais do produto no modo edição
   async function carregarProduto() {
     if (!id) return
 
@@ -47,6 +53,28 @@ function ProdutoForm({ onProdutoCriado }: Props) {
     }
   }
 
+  // Guarda o arquivo escolhido e cria uma prévia da imagem na tela
+  function handleSelecionarFoto(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0] ?? null
+    setArquivoFoto(file)
+
+    if (file) {
+      setPreviewFoto(URL.createObjectURL(file))
+    } else {
+      setPreviewFoto(null)
+    }
+  }
+
+  // Limpa a foto selecionada do formulário
+  function limparFotoSelecionada() {
+    setArquivoFoto(null)
+    setPreviewFoto(null)
+    if (inputFotoRef.current) {
+      inputFotoRef.current.value = ''
+    }
+  }
+
+  // Envia o nome do produto para a IA e preenche o campo de descrição automaticamente
   async function handleGerarDescricao() {
     if (!nome.trim()) {
       setErro('Digite o nome do produto primeiro.')
@@ -68,6 +96,7 @@ function ProdutoForm({ onProdutoCriado }: Props) {
     }
   }
 
+  // Salva o produto (novo ou editado) e envia a foto se houver
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setErro(null)
@@ -85,7 +114,13 @@ function ProdutoForm({ onProdutoCriado }: Props) {
       if (modoEdicao) {
         await produtoService.atualizar(Number(id), dados)
       } else {
-        await produtoService.criar(dados)
+        // Cria o produto primeiro para obter o ID gerado no banco
+        const novoProduto = await produtoService.criar(dados)
+
+        // Envia a foto vinculada ao ID do novo produto
+        if (arquivoFoto && novoProduto?.id) {
+          await produtoService.uploadFoto(novoProduto.id, arquivoFoto)
+        }
       }
 
       if (!modoEdicao) {
@@ -93,6 +128,7 @@ function ProdutoForm({ onProdutoCriado }: Props) {
         setDescricao('')
         setPreco('')
         setEstoque(0)
+        limparFotoSelecionada()
       }
 
       onProdutoCriado()
@@ -140,6 +176,7 @@ function ProdutoForm({ onProdutoCriado }: Props) {
           />
         </div>
 
+        {/* Campo de descrição com botão para gerar texto automático via Gemini */}
         <div className="form-group">
           <label htmlFor="descricao">Descrição do produto</label>
 
@@ -207,6 +244,79 @@ function ProdutoForm({ onProdutoCriado }: Props) {
           />
         </div>
 
+        {/* Seleção de foto apenas no cadastro inicial */}
+        {!modoEdicao && (
+          <div className="form-group">
+            <label htmlFor="foto-cadastro">Foto do Produto (opcional)</label>
+
+            <input
+              ref={inputFotoRef}
+              id="foto-cadastro"
+              type="file"
+              accept="image/png, image/jpeg, image/webp, image/gif"
+              onChange={handleSelecionarFoto}
+              disabled={loading}
+              style={{ display: 'none' }}
+            />
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginTop: '4px' }}>
+              <button
+                type="button"
+                onClick={() => inputFotoRef.current?.click()}
+                disabled={loading}
+                style={{
+                  padding: '10px 16px',
+                  borderRadius: '8px',
+                  border: '1px solid #3f3f46',
+                  background: '#27272a',
+                  color: '#fff',
+                  cursor: 'pointer',
+                  fontWeight: 500
+                }}
+              >
+                📷 {arquivoFoto ? 'Trocar foto' : 'Escolher foto'}
+              </button>
+
+              {arquivoFoto && (
+                <>
+                  <span style={{ fontSize: '0.9rem', color: '#a1a1aa' }}>
+                    {arquivoFoto.name}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={limparFotoSelecionada}
+                    style={{
+                      background: 'transparent',
+                      border: 'none',
+                      color: '#ef4444',
+                      cursor: 'pointer',
+                      fontSize: '0.85rem'
+                    }}
+                  >
+                    Remover
+                  </button>
+                </>
+              )}
+            </div>
+
+            {previewFoto && (
+              <div style={{ marginTop: '10px' }}>
+                <img
+                  src={previewFoto}
+                  alt="Preview da foto selecionada"
+                  style={{
+                    width: '100px',
+                    height: '100px',
+                    objectFit: 'cover',
+                    borderRadius: '8px',
+                    border: '1px solid #3f3f46'
+                  }}
+                />
+              </div>
+            )}
+          </div>
+        )}
+
         <button
           type="submit"
           className="btn-cadastrar"
@@ -220,6 +330,7 @@ function ProdutoForm({ onProdutoCriado }: Props) {
         </button>
       </form>
 
+      {/* Área de troca/remoção de foto no modo edição */}
       {modoEdicao && (
         <div
           style={{

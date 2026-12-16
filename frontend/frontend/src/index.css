@@ -856,3 +856,13 @@ input:focus, select:focus, textarea:focus {
   color: var(--text-primary) !important;
   border-bottom-color: var(--border-color) !important;
 }
+.descricao-produto {
+  background: var(--bg-surface-subtle);
+  border-left: 3px solid #f97316;
+  padding: 12px;
+  margin-top: 8px;
+  border-radius: 6px;
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 1.6;
+}

@@ -1,4 +1,4 @@
-
+using MinhaApi;
 using MinhaApi.Models;
 using MinhaApi.Repositories;
 using MinhaApi.Services;
@@ -9,15 +9,15 @@ using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Configurações básicas
+// Registra os controllers e a documentação do Swagger
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-// SignalR
+// Ativa o SignalR para envio de atualizações em tempo real
 builder.Services.AddSignalR();
 
-// JWT
+// Configura a validação do token JWT usado após o login
 var jwtKey = builder.Configuration["Jwt:Key"]!;
 
 builder.Services
@@ -42,7 +42,7 @@ builder.Services
 
 builder.Services.AddAuthorization();
 
-// CORS
+// Libera o acesso do frontend (React) para fazer requisições e conectar ao SignalR
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("FrontendPolicy", policy =>
@@ -54,7 +54,7 @@ builder.Services.AddCors(options =>
     });
 });
 
-// Injeção de dependência
+// Registra os serviços e repositórios da aplicação
 builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 
@@ -75,28 +75,29 @@ builder.Services.AddScoped<IDashboardService, DashboardService>();
 
 builder.Services.AddScoped<IFotoService, FotoService>();
 
+// Serviços de envio de e-mail (usado no 2FA) e geração de descrições com IA
+builder.Services.AddScoped<MinhaApi.Services.IEmailService, MinhaApi.Services.EmailService>();
 builder.Services.AddScoped<IAService>();
 
-// Construção da aplicação
 var app = builder.Build();
 
-// Swagger
+// Cria o banco de dados, as tabelas e os dados iniciais caso ainda não existam
+DbInitializer.Inicializar(app.Configuration);
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
 
-// Pipeline
+// Ordem de execução das requisições: libera CORS, valida login e verifica permissões
 app.UseCors("FrontendPolicy");
 
 app.UseAuthentication();
 app.UseAuthorization();
 
-// Rotas
+// Mapeia as rotas da API e o canal em tempo real das vendas
 app.MapControllers();
-
-// Hub SignalR
 app.MapHub<VendaHub>("/hubs/vendas");
 
 app.Run();

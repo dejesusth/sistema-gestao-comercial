@@ -8,20 +8,23 @@ interface AuthContextType {
   logout: () => void
 }
 
+// Compartilha o estado do usuário logado com todas as telas do sistema
 const AuthContext = createContext<AuthContextType | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  // Lê o localStorage na 1ª renderização (mantém login após F5)
+  // Recupera o usuário salvo no navegador ao abrir ou recarregar a página (F5)
   const [user, setUser] = useState<AuthUser | null>(() => {
     const saved = localStorage.getItem('auth')
     return saved ? JSON.parse(saved) : null
   })
 
+  // Salva os dados e o token do usuário após concluir as duas etapas do login
   const login = (u: AuthUser) => {
     setUser(u)
     localStorage.setItem('auth', JSON.stringify(u))
   }
 
+  // Encerra a sessão e apaga os dados salvos no navegador
   const logout = () => {
     setUser(null)
     localStorage.removeItem('auth')
@@ -36,7 +39,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   )
 }
 
-// Hook personalizado
+// Atalho para acessar os dados do usuário logado em qualquer componente
 export function useAuth() {
   const ctx = useContext(AuthContext)
   if (!ctx) throw new Error('useAuth deve ser usado dentro de AuthProvider')
